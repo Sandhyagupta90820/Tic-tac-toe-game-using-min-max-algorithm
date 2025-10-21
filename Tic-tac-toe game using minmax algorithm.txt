@@ -1,0 +1,156 @@
+import math
+import random
+
+# Tic-Tac-Toe board
+board = [" " for _ in range(9)]
+
+# Function to print the board
+def print_board():
+    for row in [board[i*3:(i+1)*3] for i in range(3)]:
+        print("| " + " | ".join(row) + " |")
+    print()
+
+# Check for winner
+def check_winner(brd, player):
+    win_combos = [
+        [0,1,2], [3,4,5], [6,7,8],  # rows
+        [0,3,6], [1,4,7], [2,5,8],  # columns
+        [0,4,8], [2,4,6]            # diagonals
+    ]
+    for combo in win_combos:
+        if brd[combo[0]] == brd[combo[1]] == brd[combo[2]] == player:
+            return True
+    return False
+
+# Check if the board is full (draw)
+def is_full(brd):
+    return " " not in brd
+
+# Minimax Algorithm (perfect play)
+def minimax(brd, depth, is_maximizing):
+    if check_winner(brd, "O"):
+        return 1
+    elif check_winner(brd, "X"):
+        return -1
+    elif is_full(brd):
+        return 0
+
+    if is_maximizing:
+        best_score = -math.inf
+        for i in range(9):
+            if br7d[i] == " ":
+                brd[i] = "O"
+                score = minimax(brd, depth + 1, False)
+                brd[i] = " "
+                best_score = max(score, best_score)
+        return best_score
+    else:
+        best_score = math.inf
+        for i in range(9):
+            if brd[i] == " ":
+                brd[i] = "X"
+                score = minimax(brd, depth + 1, True)
+                brd[i] = " "
+                best_score = min(score, best_score)
+        return best_score
+
+# Best move for computer with difficulty
+def best_move(difficulty="easy"):
+    empty_indices = [i for i, v in enumerate(board) if v == " "]
+    if not empty_indices:
+        return
+
+    # EASY: purely random move
+    if difficulty == "easy":
+        move = random.choice(empty_indices)
+        board[move] = "O"
+        return
+
+    # MEDIUM: sometimes optimal, sometimes random
+    if difficulty == "medium":
+        # 60% chance to make the optimal move, 40% random
+        if random.random() < 0.6:
+            # fall through to minimax selection
+            pass
+        else:
+            move = random.choice(empty_indices)
+            board[move] = "O"
+            return
+
+    # HARD: optimal with minimax
+    best_score = -math.inf
+    best_moves = []
+    for i in empty_indices:
+        board[i] = "O"
+        score = minimax(board, 0, False)
+        board[i] = " "
+        if score > best_score:
+            best_score = score
+            best_moves = [i]
+        elif score == best_score:
+            best_moves.append(i)
+
+    # If multiple best moves, pick randomly among them to avoid deterministic pattern
+    move = random.choice(best_moves)
+    board[move] = "O"
+
+# Main game loop
+def play_game():
+    print("Welcome to Tic-Tac-Toe!")
+    # Let user pick difficulty
+    diff_input = input("Choose difficulty (easy / medium / hard). Default 'easy': ").strip().lower()
+    if diff_input not in ("easy", "medium", "hard"):
+        print("Invalid or empty choice — using 'easy'.")
+        difficulty = "easy"
+    else:
+        difficulty = diff_input
+
+    # Reset board
+    for i in range(9):
+        board[i] = " "
+
+    print_board()
+
+    while True:
+        # Player Move
+        try:
+            move = int(input("Enter your move (1-9): ")) - 1
+            if move < 0 or move > 8:
+                print("Please enter a number between 1 and 9.")
+                continue
+            if board[move] != " ":
+                print("Invalid move (already taken). Try again.")
+                continue
+        except (ValueError, IndexError):
+            print("Please enter a number between 1-9.")
+            continue
+
+        board[move] = "X"
+        print_board()
+
+        if check_winner(board, "X"):
+            print("You win! 🎉")
+            break
+        elif is_full(board):
+            print("It's a draw!")
+            break
+
+        # Computer Move
+        print("Computer's turn...")
+        best_move(difficulty)
+        print_board()
+
+        if check_winner(board, "O"):
+            print("Computer wins!")
+            break
+        elif is_full(board):
+            print("It's a draw!")
+            break
+
+if __name__ == "__main__":
+    while True:
+        play_game()
+        again = input("Play again? (y/n): ").strip().lower()
+        if again != "y":
+            print("Thanks for playing!")
+            break
